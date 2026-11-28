@@ -38,3 +38,6 @@ Each member will review the work of other group members as the project progresse
 ## Future Contributions
 
 The responsibilities listed above are for the Week 8 Check-in 1 proposal and programming plan. As the project continues, the group will record actual coding contributions, peer reviews, revisions, instructor feedback, and other substantive work in this file.
+
+### Data Acquisition & Validation Implementation (Post-Week 8)
+- **Ralph Aron Bonifacio:** Implemented the modular `src/data_acquisition.py` pipeline supporting repeatable PSA OpenSTAT CSV loading (`load_psa_csv`), schema/sentinel quality inspection (`inspect_raw_quality`), integration key verification (`validate_integration_keys`), and 2016–2026 sample dataset generation (`generate_sample_datasets`). Refactored `notebooks/week8_initial_inspection.ipynb` to import directly from `src/data_acquisition.py` and documented dataset provenance, data dictionary, and validation checks in `docs/data_documentation.md`.
