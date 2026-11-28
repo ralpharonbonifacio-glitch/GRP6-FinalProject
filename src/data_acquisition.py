@@ -1,83 +1,10 @@
 """
-Data Acquisition and Validation Module for PSA OpenSTAT Palay and Corn Datasets.
-Author: Ralph Aron Bonifacio (Group 6 - DSA4153)
+Data Acquisition and Validation Module for Palay and Corn Datasets (PSA OpenSTAT).
 """
 
 import logging
 from pathlib import Path
-from typing import List, Optional
-import pandas as pd
-
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(name)s - %(message)s"
-)
-logger = logging.getLogger(__name__)
-
-DEFAULT_PROD_PATH = Path(
-    "data/raw/Palay and Corn- Volume of Production in Metric Tons by "
-    "Ecosystem-Croptype, Quarter, Semester, Region and Province, 1987-2026.csv"
-)
-DEFAULT_AREA_PATH = Path(
-    "data/raw/Palay and Corn- Area Harvested in Hectares by "
-    "Ecosystem-Croptype, Quarter, Semester, Region and Province, 1987-2026.csv"
-)
-
-EXPECTED_KEY_COLUMNS = ["Ecosystem/Croptype", "Geolocation"]
-
-
-class DataValidationError(Exception):
-    """Custom exception raised when dataset validation checks fail."""
-
-
-def resolve_repo_path(relative_path: Path | str) -> Path:
-    """Resolve a path relative to the repository root regardless of working directory."""
-    path = Path(relative_path)
-    if path.exists():
-        return path
-    parent_candidate = Path("..") / path
-    if parent_candidate.exists():
-        return parent_candidate
-    raise FileNotFoundError(f"Dataset file not found at '{path}' or '{parent_candidate}'.")
-
-
-def load_psa_csv(
-    filepath: Path | str,
-    header_row: int = 1,
-    required_columns: Optional[List[str]] = None,
-) -> pd.DataFrame:
-    """Load a PSA OpenSTAT CSV file and check required columns."""
-    resolved_path = resolve_repo_path(filepath)
-    req_cols = required_columns or EXPECTED_KEY_COLUMNS
-
-    logger.info("Loading PSA dataset from: %s", resolved_path)
-    df = pd.read_csv(resolved_path, header=header_row, dtype=str)
-
-    if df.empty:
-        raise DataValidationError(f"Loaded dataset from '{resolved_path}' is empty.")
-
-    missing_cols = [col for col in req_cols if col not in df.columns]
-    if missing_cols:
-        raise DataValidationError(
-            f"Missing required columns {missing_cols} in '{resolved_path}'."
-        )
-
-    logger.info("Loaded '%s' with shape %s.", resolved_path.name, df.shape)
-    return df
-
-
-if __name__ == "__main__":
-    prod = load_psa_csv(DEFAULT_PROD_PATH)
-    area = load_psa_csv(DEFAULT_AREA_PATH)
-
-"""
-Data Acquisition and Validation Module for PSA OpenSTAT Palay and Corn Datasets.
-Author: Ralph Aron Bonifacio (Group 6 - DSA4153)
-"""
-
-import logging
-from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 import pandas as pd
 
 logging.basicConfig(
@@ -126,7 +53,23 @@ def load_psa_csv(
     header_row: int = 1,
     required_columns: Optional[List[str]] = None,
 ) -> pd.DataFrame:
-    """Load a PSA OpenSTAT CSV file and check required columns."""
+    """
+    Load a PSA OpenSTAT CSV file and validate required columns and basic structure.
+
+    Parameters
+    ----------
+    filepath : Path or str
+        Path to the raw or sample CSV file.
+    header_row : int, default=1
+        Row index containing column names (row 0 in PSA CSVs is the dataset title).
+    required_columns : list of str, optional
+        Columns required to exist in the loaded DataFrame. Defaults to EXPECTED_KEY_COLUMNS.
+
+    Returns
+    -------
+    pd.DataFrame
+        Loaded dataset with validated required columns.
+    """
     resolved_path = resolve_repo_path(filepath)
     req_cols = required_columns or EXPECTED_KEY_COLUMNS
 
@@ -142,7 +85,13 @@ def load_psa_csv(
             f"Missing required columns {missing_cols} in '{resolved_path}'."
         )
 
-    logger.info("Loaded '%s' with shape %s.", resolved_path.name, df.shape)
+    logger.info(
+        "Successfully loaded '%s' with shape %s (rows=%d, cols=%d).",
+        resolved_path.name,
+        df.shape,
+        df.shape[0],
+        df.shape[1],
+    )
     return df
 
 
@@ -229,9 +178,56 @@ def validate_integration_keys(
     return report
 
 
+def generate_sample_datasets(
+    prod_df: pd.DataFrame,
+    area_df: pd.DataFrame,
+    output_dir: Path | str = "data/sample",
+    start_year: int = 2016,
+    end_year: int = 2026,
+    n_rows: int = 20,
+) -> Tuple[Path, Path]:
+    """Create reproducible 2016-2026 sample CSVs for rapid testing by group members."""
+    year_prefixes = tuple(str(y) for y in range(start_year, end_year + 1))
+    selected_cols = [
+        col
+        for col in prod_df.columns
+        if col in EXPECTED_KEY_COLUMNS or col.startswith(year_prefixes)
+    ]
+
+    out_path = Path(output_dir)
+    if not out_path.exists() and (Path("..") / out_path).exists():
+        out_path = Path("..") / out_path
+    out_path.mkdir(parents=True, exist_ok=True)
+
+    prod_sample_path = out_path / "production_sample.csv"
+    area_sample_path = out_path / "area_sample.csv"
+
+    prod_df[selected_cols].head(n_rows).to_csv(prod_sample_path, index=False)
+    area_df[selected_cols].head(n_rows).to_csv(area_sample_path, index=False)
+
+    logger.info(
+        "Saved sample datasets (%d rows x %d cols) to '%s' and '%s'.",
+        n_rows,
+        len(selected_cols),
+        prod_sample_path,
+        area_sample_path,
+    )
+    return prod_sample_path, area_sample_path
+
+
+def load_both_raw_datasets(
+    prod_path: Path | str = DEFAULT_PROD_PATH,
+    area_path: Path | str = DEFAULT_AREA_PATH,
+) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """Convenience wrapper to load and validate both PSA raw datasets together."""
+    prod_df = load_psa_csv(prod_path)
+    area_df = load_psa_csv(area_path)
+    validate_integration_keys(prod_df, area_df, strict=True)
+    return prod_df, area_df
+
+
 if __name__ == "__main__":
-    prod = load_psa_csv(DEFAULT_PROD_PATH)
-    area = load_psa_csv(DEFAULT_AREA_PATH)
+    prod, area = load_both_raw_datasets()
     inspect_raw_quality(prod, "Volume of Production")
     inspect_raw_quality(area, "Area Harvested")
-    validate_integration_keys(prod, area, strict=True)
+    generate_sample_datasets(prod, area)
