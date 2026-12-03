@@ -84,9 +84,11 @@ def compute_metric_change(
 
     return result.sort_values(["crop", "abs_change"], ascending=[True, False]).reset_index(drop=True)
 
+
 def _spearman_corr(x: pd.Series, y: pd.Series) -> float:
     """Compute Spearman rank correlation using pure pandas (no scipy required)."""
     return float(x.rank().corr(y.rank(), method="pearson"))
+
 
 def compute_area_production_relationship(
     regional_df: pd.DataFrame,
@@ -198,7 +200,6 @@ def write_findings_markdown(
     lines = [
         "# Analytical Findings: Philippine Palay and Corn Production & Harvested Area (2016–2026)",
         "",
-        "**Author:** Matthew Zachary Medallon (Group 6 – Integration & Analysis)  ",
         "**Source Dataset:** `data/processed/integrated_palay_corn_2016_2026.csv` (PSA OpenSTAT)  ",
         "",
         partial_note,
@@ -286,13 +287,30 @@ def write_findings_markdown(
         )
         lines += [f"#### {crop}", "", _df_to_md_table(sub), ""]
 
+    top_palay = q1[q1["crop"] == "Palay"].iloc[0]
+    top_corn = q1[q1["crop"] == "Corn"].iloc[0]
+    palay_pool = pooled_q3[pooled_q3["crop"] == "Palay"].iloc[0]
+    corn_pool = pooled_q3[pooled_q3["crop"] == "Corn"].iloc[0]
+
     lines += [
         "---",
         "",
         "## 4. Key Takeaways for Visualization & Policy Interpretation",
         "",
-        "- **Production vs. Area Drivers:** *(Replace this bullet after running with 1–2 sentences naming top growth regions and whether gains came from area expansion or yield increases.)*",
-        "- **Crop Productivity Gap:** *(Replace with the pooled `mean_yield_mt_per_ha` and `r_squared` comparison between Palay and Corn from Section 3.)*",
+        (
+            f"- **Production vs. Area Drivers:** Between {start_year} and {end_year}, "
+            f"**{top_palay['region']}** recorded the largest Palay production gain "
+            f"({top_palay['abs_change']:+,.2f} MT, {top_palay['pct_change']:+.2f}%), while "
+            f"**{top_corn['region']}** led Corn production growth "
+            f"({top_corn['abs_change']:+,.2f} MT, {top_corn['pct_change']:+.2f}%)."
+        ),
+        (
+            f"- **Crop Productivity Gap:** Across all regions ({start_year}–{end_year}), "
+            f"Palay averaged **{palay_pool['mean_yield_mt_per_ha']:.2f} MT/ha** "
+            f"($r = {palay_pool['pearson_r']:.3f}$, $R^2 = {palay_pool['r_squared']:.3f}$), "
+            f"compared to Corn at **{corn_pool['mean_yield_mt_per_ha']:.2f} MT/ha** "
+            f"($r = {corn_pool['pearson_r']:.3f}$, $R^2 = {corn_pool['r_squared']:.3f}$)."
+        ),
         "- **Handoff to Visualization (`Nepomuceno`):** Use `analysis_q1_production_change.csv`, `analysis_q2_area_change.csv`, and `analysis_q3_area_prod_relationship.csv` to build the three core figures.",
         "",
     ]

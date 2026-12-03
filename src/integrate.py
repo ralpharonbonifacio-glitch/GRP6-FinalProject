@@ -8,6 +8,7 @@ from typing import Tuple
 
 import numpy as np
 import pandas as pd
+from src.clean_area import classify_geo_level
 
 DATA_PROCESSED = Path("data/processed")
 DOCS_DIR = Path("docs")
@@ -62,15 +63,7 @@ def _normalize_columns(df: pd.DataFrame) -> pd.DataFrame:
 
 def _infer_geo_level(raw_geo: pd.Series) -> pd.Series:
     """Classify PSA OpenSTAT Geolocation into National, Region, or Province."""
-    def classify(val: str) -> str:
-        s = str(val).strip()
-        if "PHILIPPINES" in s.upper():
-            return "National"
-        if s.startswith(".."):
-            return "Province"
-        return "Region"
-
-    return raw_geo.map(classify)
+    return raw_geo.map(classify_geo_level)
 
 
 def _clean_key_text(series: pd.Series) -> pd.Series:
