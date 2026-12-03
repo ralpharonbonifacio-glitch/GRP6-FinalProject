@@ -8,10 +8,10 @@
 
 | Operation | Implementation | Median Time (ms) | Mean Time (ms) | Speedup vs. Loop |
 | :--- | :--- | ---: | ---: | ---: |
-| **Yield (`MT / ha`)** | Vectorized NumPy (`np.divide` + boolean mask) | 0.2962 | 0.2984 | **266.2x faster** |
-| **Yield (`MT / ha`)** | Pure Python nested `for` loop | 78.8418 | 82.4116 | 1.0x (baseline) |
-| **Period Growth Rate (%)** | Vectorized NumPy (`np.moveaxis` + slicing) | 0.2463 | 0.2672 | **335.7x faster** |
-| **Period Growth Rate (%)** | Pure Python nested `for` loop | 82.6766 | 85.2168 | 1.0x (baseline) |
+| **Yield (`MT / ha`)** | Vectorized NumPy (`np.divide` + boolean mask) | 0.3863 | 0.3590 | **348.6x faster** |
+| **Yield (`MT / ha`)** | Pure Python nested `for` loop | 134.6548 | 142.3400 | 1.0x (baseline) |
+| **Period Growth Rate (%)** | Vectorized NumPy (`np.moveaxis` + slicing) | 0.4247 | 0.4169 | **297.6x faster** |
+| **Period Growth Rate (%)** | Pure Python nested `for` loop | 126.3786 | 135.6362 | 1.0x (baseline) |
 
 ## Technical Explanation
 
