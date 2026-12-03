@@ -4,7 +4,15 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.visualize import plot_q1_production_change, plot_q2_area_change, plot_q3_area_vs_production_scatter, plot_national_temporal_trends
+from src.visualize import (
+    generate_all_figures,
+    plot_national_temporal_trends,
+    plot_q1_production_change,
+    plot_q2_area_change,
+    plot_q3_area_vs_production_scatter,
+    plot_regional_yield_heatmap,
+)
+
 
 
 def _sample_change_df() -> pd.DataFrame:
@@ -21,6 +29,7 @@ def _sample_change_df() -> pd.DataFrame:
             "pct_change": [15.1, -6.2, 20.5, -4.8],
         }
     )
+
 
 
 def test_plot_q1_production_change(tmp_path: Path) -> None:
@@ -61,13 +70,31 @@ def _sample_integrated_df() -> pd.DataFrame:
     )
 
 
+
 def test_plot_q3_area_vs_production_scatter(tmp_path: Path) -> None:
     out = plot_q3_area_vs_production_scatter(_sample_integrated_df(), output_path=tmp_path / "f3.png")
     assert out.exists()
     assert out.stat().st_size > 10_000
 
 
+
 def test_plot_national_temporal_trends(tmp_path: Path) -> None:
     out = plot_national_temporal_trends(_sample_integrated_df(), tmp_path / "f4.png")
     assert out.exists()
     assert out.stat().st_size > 10_000
+
+
+
+def test_plot_regional_yield_heatmap(tmp_path: Path) -> None:
+    out = plot_regional_yield_heatmap(_sample_integrated_df(), tmp_path / "f5.png")
+    assert out.exists()
+    assert out.stat().st_size > 10_000
+
+
+
+def test_generate_all_figures_from_processed_data(tmp_path: Path) -> None:
+    outputs = generate_all_figures(processed_dir="data/processed", figures_dir=tmp_path)
+    assert len(outputs) == 5
+    for path in outputs.values():
+        assert path.exists()
+        assert path.stat().st_size > 20_000

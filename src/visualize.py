@@ -361,3 +361,121 @@ def plot_national_temporal_trends(
     fig.savefig(out, dpi=300, bbox_inches="tight")
     plt.close(fig)
     return out
+
+
+
+def plot_regional_yield_heatmap(
+    integrated_df: pd.DataFrame,
+    output_path: Path | str = Path("figures/fig5_regional_yield_heatmap.png"),
+) -> Path:
+    """Figure 5: Regional Land Productivity (Yield in MT/ha) Heatmap Across Years (2016-2025)."""
+    out = Path(output_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    df = integrated_df.copy()
+    if "crop" not in df.columns and "crop_group" in df.columns:
+        df["crop"] = df["crop_group"]
+    if "ecosystem_croptype" in df.columns:
+        df = df[df["ecosystem_croptype"].isin(["Palay", "Corn"])]
+    if "geo_level" in df.columns:
+        df = df[df["geo_level"] == "Region"]
+    if "period" in df.columns:
+        df = df[df["period"] == "Annual"]
+    elif "period_type" in df.columns:
+        df = df[df["period_type"] == "Annual"]
+    if "year" in df.columns:
+        df = df[df["year"].between(2016, 2025)]
+
+    geo_col = "geo_name" if "geo_name" in df.columns else ("geolocation" if "geolocation" in df.columns else "region")
+    df["short_region"] = df[geo_col].map(_short_region)
+    if "yield_mt_per_ha" not in df.columns:
+        df["yield_mt_per_ha"] = np.where(df["area_ha"] > 0, df["production_mt"] / df["area_ha"], np.nan)
+
+    crops = [c for c in ["Palay", "Corn"] if c in df["crop"].unique()]
+    if not crops:
+        crops = sorted(df["crop"].unique().tolist())
+
+    fig, axes = plt.subplots(1, len(crops), figsize=(16, 7.5), dpi=300)
+    if len(crops) == 1:
+        axes = [axes]
+
+    cmaps = {"Palay": "YlGn", "Corn": "YlOrBr"}
+
+    for ax, crop in zip(axes, crops):
+        sub = df[df["crop"] == crop]
+        piv = sub.pivot_table(index="short_region", columns="year", values="yield_mt_per_ha", aggfunc="mean")
+        piv = piv.loc[piv.mean(axis=1).sort_values(ascending=False).index]
+
+        data = piv.to_numpy(dtype=float)
+        im = ax.imshow(data, aspect="auto", cmap=cmaps.get(crop, "viridis"))
+
+        ax.set_xticks(np.arange(piv.shape[1]))
+        ax.set_xticklabels([str(int(c)) for c in piv.columns], fontsize=8.5, rotation=45)
+        ax.set_yticks(np.arange(piv.shape[0]))
+        ax.set_yticklabels(piv.index, fontsize=8.8)
+        ax.set_title(f"{crop}: Annual Yield (MT/ha) by Region", fontsize=12, fontweight="bold", pad=10)
+
+        finite_vals = data[np.isfinite(data)]
+        for i in range(data.shape[0]):
+            for j in range(data.shape[1]):
+                val = data[i, j]
+                if np.isfinite(val):
+                    txt_color = "white" if val > np.percentile(finite_vals, 78) else "#111111"
+                    ax.text(j, i, f"{val:.2f}", ha="center", va="center", fontsize=7.2, color=txt_color)
+
+        cbar = fig.colorbar(im, ax=ax, fraction=0.035, pad=0.03)
+        cbar.set_label("Yield (MT/ha)", fontsize=9)
+
+    fig.suptitle(
+        "Regional Agricultural Productivity Heatmap: Palay and Corn Yield (MT/ha, 2016–2025)",
+        fontsize=14,
+        fontweight="bold",
+        y=0.98,
+    )
+    fig.text(
+        0.5,
+        0.01,
+        "Source: PSA OpenSTAT | Regions ordered from highest to lowest 10-year mean yield (MT/ha)",
+        ha="center",
+        fontsize=9,
+        color="#555555",
+    )
+    plt.tight_layout(rect=[0, 0.03, 1, 0.94])
+    fig.savefig(out, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    return out
+
+
+def generate_all_figures(
+    processed_dir: Path | str = Path("data/processed"),
+    figures_dir: Path | str = Path("figures"),
+) -> Dict[str, Path]:
+    """Generate all 5 publication figures directly from processed analytical datasets."""
+    proc = Path(processed_dir)
+    figs = Path(figures_dir)
+    figs.mkdir(parents=True, exist_ok=True)
+
+    q1_df = pd.read_csv(proc / "analysis_q1_production_change.csv")
+    q2_df = pd.read_csv(proc / "analysis_q2_area_change.csv")
+    q3_df = pd.read_csv(proc / "analysis_q3_area_prod_relationship.csv")
+    integrated_df = pd.read_csv(proc / "integrated_palay_corn_2016_2026.csv")
+
+    return {
+        "fig1_q1_production_change": plot_q1_production_change(q1_df, figs / "fig1_q1_production_change.png"),
+        "fig2_q2_area_change": plot_q2_area_change(q2_df, figs / "fig2_q2_area_change.png"),
+        "fig3_q3_area_vs_production_scatter": plot_q3_area_vs_production_scatter(
+            integrated_df, q3_df, figs / "fig3_q3_area_vs_production_scatter.png"
+        ),
+        "fig4_national_temporal_trends": plot_national_temporal_trends(
+            integrated_df, figs / "fig4_national_temporal_trends.png"
+        ),
+        "fig5_regional_yield_heatmap": plot_regional_yield_heatmap(
+            integrated_df, figs / "fig5_regional_yield_heatmap.png"
+        ),
+    }
+
+
+if __name__ == "__main__":
+    outputs = generate_all_figures()
+    for name, path in outputs.items():
+        print(f"Generated {name}: {path}")
