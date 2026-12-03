@@ -1,6 +1,6 @@
 # Data Documentation
 
-**Project:** Analyzing Palay and Corn Production and Harvested Area Across Philippine Regions, 2016–2026  
+**Project:** A Regional Analysis of Palay and Corn Production and Harvested Area in the Philippines, 2016–2026  
 **Group:** Group 6 ? Section 2DSA1 (DSA4153)  
 **Document Maintainer:** Ralph Aron Bonifacio (Data Acquisition & Validation Lead)
 
