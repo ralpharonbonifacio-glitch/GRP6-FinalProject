@@ -8,6 +8,8 @@ import matplotlib
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 import pandas as pd
+import numpy as np
+
 
 matplotlib.use("Agg")
 
@@ -153,3 +155,115 @@ def plot_q2_area_change(
         neg_color="#d95f02",
         legend_note="Blue = Harvested Area Expansion, Orange = Harvested Area Contraction",
     )
+
+
+
+def plot_q3_area_vs_production_scatter(
+    integrated_df: pd.DataFrame,
+    q3_df: pd.DataFrame | None = None,
+    output_path: Path | str = Path("figures/fig3_q3_area_vs_production_scatter.png"),
+) -> Path:
+    """Figure 3 (Q3): Harvested Area vs. Production Scatter & OLS Regression Trendlines (2016-2025)."""
+    out = Path(output_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    df = integrated_df.copy()
+    if "crop" not in df.columns and "crop_group" in df.columns:
+        df["crop"] = df["crop_group"]
+    if "ecosystem_croptype" in df.columns:
+        df = df[df["ecosystem_croptype"].isin(["Palay", "Corn"])]
+    if "geo_level" in df.columns:
+        df = df[df["geo_level"] == "Region"]
+    if "period" in df.columns:
+        df = df[df["period"] == "Annual"]
+    elif "period_type" in df.columns:
+        df = df[df["period_type"] == "Annual"]
+    if "year" in df.columns:
+        df = df[df["year"].between(2016, 2025)]
+
+    df = df.dropna(subset=["area_ha", "production_mt"])
+
+    crops = [c for c in ["Palay", "Corn"] if c in df["crop"].unique()]
+    if not crops:
+        crops = sorted(df["crop"].unique().tolist())
+
+    palette = {"Palay": "#1b7837", "Corn": "#d95f02"}
+    fig, axes = plt.subplots(1, len(crops), figsize=(14, 6), dpi=300)
+    if len(crops) == 1:
+        axes = [axes]
+
+    for ax, crop in zip(axes, crops):
+        sub = df[df["crop"] == crop].copy()
+        x = sub["area_ha"].to_numpy(dtype=float) / 1_000.0
+        y = sub["production_mt"].to_numpy(dtype=float) / 1_000.0
+        color = palette.get(crop, "#1d65a6")
+
+        ax.scatter(x, y, alpha=0.68, s=42, color=color, edgecolors="white", linewidth=0.5, label="Regional-Year Obs.")
+
+        if len(x) >= 2 and np.std(x) > 0 and np.std(y) > 0:
+            slope, intercept = np.polyfit(x, y, 1)
+            x_line = np.linspace(x.min(), x.max(), 100)
+            y_line = slope * x_line + intercept
+            r_val = float(np.corrcoef(x, y)[0, 1])
+            r2_val = r_val ** 2
+            ax.plot(x_line, y_line, color="#111111", linestyle="--", linewidth=1.6, label=f"OLS Fit (Slope={slope:.2f} MT/ha)")
+
+            stats_text = f"Pearson r = {r_val:.3f}\nR² = {r2_val:.3f}\nAvg Yield Slope = {slope:.2f} MT/ha"
+            ax.text(
+                0.05,
+                0.93,
+                stats_text,
+                transform=ax.transAxes,
+                va="top",
+                ha="left",
+                fontsize=9,
+                bbox=dict(boxstyle="round,pad=0.4", facecolor="#f8f9fa", edgecolor="#cccccc"),
+            )
+
+        geo_col = "geo_name" if "geo_name" in sub.columns else ("geolocation" if "geolocation" in sub.columns else "region")
+        if geo_col in sub.columns and not sub.empty:
+            reg_means = (
+                sub.groupby(geo_col, as_index=False)[["area_ha", "production_mt"]]
+                .mean()
+                .sort_values("production_mt", ascending=False)
+                .head(3)
+            )
+            for _, r_row in reg_means.iterrows():
+                ax.annotate(
+                    _short_region(str(r_row[geo_col])),
+                    (r_row["area_ha"] / 1_000.0, r_row["production_mt"] / 1_000.0),
+                    xytext=(6, 4),
+                    textcoords="offset points",
+                    fontsize=8,
+                    fontweight="bold",
+                    color="#222222",
+                )
+
+        ax.set_title(f"{crop}: Harvested Area vs. Output Volume", fontsize=12, fontweight="bold", pad=10)
+        ax.set_xlabel("Harvested Area (Thousand Hectares)", fontsize=10)
+        ax.set_ylabel("Volume of Production (Thousand Metric Tons)", fontsize=10)
+        ax.xaxis.set_major_formatter(mticker.StrMethodFormatter("{x:,.0f}"))
+        ax.yaxis.set_major_formatter(mticker.StrMethodFormatter("{x:,.0f}"))
+        ax.grid(True, linestyle="--", alpha=0.35)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        ax.legend(loc="lower right", fontsize=8.5)
+
+    fig.suptitle(
+        "Q3: Linear Scaling Between Harvested Area and Production Across Philippine Regions (2016–2025)",
+        fontsize=13.5,
+        fontweight="bold",
+        y=0.98,
+    )
+    fig.text(
+        0.5,
+        0.01,
+        "Source: PSA OpenSTAT (Regional Annual Records, 2016–2025) | Points above dashed line indicate above-average land productivity",
+        ha="center",
+        fontsize=8.8,
+        color="#555555",
+    )
+    plt.tight_layout(rect=[0, 0.03, 1, 0.94])
+    fig.savefig(out, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    return out
