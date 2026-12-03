@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.visualize import plot_q1_production_change
+from src.visualize import plot_q1_production_change, plot_q2_area_change
 
 
 def _sample_change_df() -> pd.DataFrame:
@@ -25,5 +25,12 @@ def _sample_change_df() -> pd.DataFrame:
 
 def test_plot_q1_production_change(tmp_path: Path) -> None:
     out = plot_q1_production_change(_sample_change_df(), tmp_path / "f1.png")
+    assert out.exists()
+    assert out.stat().st_size > 10_000
+
+
+
+def test_plot_q2_area_change(tmp_path: Path) -> None:
+    out = plot_q2_area_change(_sample_change_df(), tmp_path / "f2.png")
     assert out.exists()
     assert out.stat().st_size > 10_000

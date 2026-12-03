@@ -135,3 +135,21 @@ def plot_q1_production_change(
         neg_color="#c51b7d",
         legend_note="Green = Net Output Expansion, Magenta = Net Output Contraction",
     )
+
+
+
+def plot_q2_area_change(
+    q2_df: pd.DataFrame,
+    output_path: Path | str = Path("figures/fig2_q2_area_change.png"),
+) -> Path:
+    """Figure 2 (Q2): Regional Palay & Corn Harvested Area Change (2016 vs. 2025)."""
+    return _plot_diverging_change(
+        df=q2_df,
+        output_path=output_path,
+        scale_divisor=1_000.0,
+        unit_label="Harvested Area (Hectares)",
+        title_prefix="Q2: Regional Shifts in Philippine Palay and Corn Harvested Area (2016 vs. 2025)",
+        pos_color="#1d65a6",
+        neg_color="#d95f02",
+        legend_note="Blue = Harvested Area Expansion, Orange = Harvested Area Contraction",
+    )
