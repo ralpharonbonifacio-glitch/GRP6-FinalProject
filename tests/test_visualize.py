@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.visualize import plot_q1_production_change, plot_q2_area_change, plot_q3_area_vs_production_scatter
+from src.visualize import plot_q1_production_change, plot_q2_area_change, plot_q3_area_vs_production_scatter, plot_national_temporal_trends
 
 
 def _sample_change_df() -> pd.DataFrame:
@@ -63,5 +63,11 @@ def _sample_integrated_df() -> pd.DataFrame:
 
 def test_plot_q3_area_vs_production_scatter(tmp_path: Path) -> None:
     out = plot_q3_area_vs_production_scatter(_sample_integrated_df(), output_path=tmp_path / "f3.png")
+    assert out.exists()
+    assert out.stat().st_size > 10_000
+
+
+def test_plot_national_temporal_trends(tmp_path: Path) -> None:
+    out = plot_national_temporal_trends(_sample_integrated_df(), tmp_path / "f4.png")
     assert out.exists()
     assert out.stat().st_size > 10_000

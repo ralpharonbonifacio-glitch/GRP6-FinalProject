@@ -267,3 +267,97 @@ def plot_q3_area_vs_production_scatter(
     fig.savefig(out, dpi=300, bbox_inches="tight")
     plt.close(fig)
     return out
+
+
+
+def plot_national_temporal_trends(
+    integrated_df: pd.DataFrame,
+    output_path: Path | str = Path("figures/fig4_national_temporal_trends.png"),
+) -> Path:
+    """Figure 4: Multi-Year National Trajectory of Production, Harvested Area, and Yield (2016-2025)."""
+    out = Path(output_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    df = integrated_df.copy()
+    if "crop" not in df.columns and "crop_group" in df.columns:
+        df["crop"] = df["crop_group"]
+    if "ecosystem_croptype" in df.columns:
+        df = df[df["ecosystem_croptype"].isin(["Palay", "Corn"])]
+    if "geo_level" in df.columns and (df["geo_level"] == "National").any():
+        df = df[df["geo_level"] == "National"]
+    elif "geo_level" in df.columns:
+        df = df[df["geo_level"] == "Region"]
+    if "period" in df.columns:
+        df = df[df["period"] == "Annual"]
+    elif "period_type" in df.columns:
+        df = df[df["period_type"] == "Annual"]
+    if "year" in df.columns:
+        df = df[df["year"].between(2016, 2025)]
+
+    agg = (
+        df.groupby(["crop", "year"], as_index=False)[["production_mt", "area_ha"]]
+        .sum()
+        .sort_values(["crop", "year"])
+    )
+    agg["yield_mt_per_ha"] = np.where(
+        agg["area_ha"] > 0, agg["production_mt"] / agg["area_ha"], np.nan
+    )
+    agg["prod_million_mt"] = agg["production_mt"] / 1_000_000.0
+    agg["area_million_ha"] = agg["area_ha"] / 1_000_000.0
+
+    metrics = [
+        ("prod_million_mt", "Production Volume (Million MT)", "A. Total Annual Production"),
+        ("area_million_ha", "Harvested Area (Million Hectares)", "B. Total Harvested Area"),
+        ("yield_mt_per_ha", "Average Yield (MT / Hectare)", "C. Land Productivity (Yield)"),
+    ]
+    colors = {"Palay": "#1b7837", "Corn": "#d95f02"}
+
+    fig, axes = plt.subplots(1, 3, figsize=(16, 5.2), dpi=300)
+    for ax, (col, ylabel, panel_title) in zip(axes, metrics):
+        for crop in [c for c in ["Palay", "Corn"] if c in agg["crop"].unique()]:
+            sub = agg[agg["crop"] == crop]
+            c_hex = colors.get(crop, "#1d65a6")
+            ax.plot(sub["year"], sub[col], marker="o", linewidth=2.2, markersize=5.5, color=c_hex, label=crop)
+            if not sub.empty:
+                for row in (sub.iloc[0], sub.iloc[-1]):
+                    ax.annotate(
+                        f"{row[col]:.2f}",
+                        (row["year"], row[col]),
+                        xytext=(0, 7),
+                        textcoords="offset points",
+                        ha="center",
+                        fontsize=8,
+                        color=c_hex,
+                        fontweight="bold",
+                    )
+
+        ax.set_title(panel_title, fontsize=11.5, fontweight="bold", pad=10)
+        ax.set_ylabel(ylabel, fontsize=9.5)
+        ax.set_xlabel("Year", fontsize=9.5)
+        ax.xaxis.set_major_locator(mticker.MaxNLocator(integer=True))
+        ax.tick_params(axis="x", rotation=45, labelsize=8.5)
+        ax.grid(True, linestyle="--", alpha=0.35)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        y_min, y_max = ax.get_ylim()
+        ax.set_ylim(y_min * 0.92, y_max * 1.10)
+        ax.legend(loc="best", fontsize=9)
+
+    fig.suptitle(
+        "National Temporal Trajectory: Philippine Palay vs. Corn Performance (2016–2025)",
+        fontsize=14,
+        fontweight="bold",
+        y=0.98,
+    )
+    fig.text(
+        0.5,
+        0.01,
+        "Source: PSA OpenSTAT National Annual Series (2016–2025; 2026 excluded from annual trend due to partial quarterly coverage)",
+        ha="center",
+        fontsize=8.8,
+        color="#555555",
+    )
+    plt.tight_layout(rect=[0, 0.04, 1, 0.93])
+    fig.savefig(out, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    return out
