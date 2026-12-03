@@ -22,22 +22,33 @@ These responsibilities reflect the group's assigned tasks for the Week 8 Check-i
 
 ## Peer Review and Collaboration
 
-Each member will review the work of other group members as the project progresses. Reviews, revisions, and collaboration will be recorded in this file.
+Each member reviews the work of other group members as modules are implemented. Reviews, revisions, and defect resolutions are recorded below.
 
 | Date | Member | Work Reviewed | Reviewer | Comments / Changes |
 |---|---|---|---|---|
-| TBD | TBD | TBD | TBD | To be updated |
-| TBD | TBD | TBD | TBD | To be updated |
+| 2026-12-03 | Andrei Karl Dela Cruz | `src/clean_production.py` & `tests/test_clean_production.py` | Ralph Aron Bonifacio | Verified 2016–2026 scope filtering, `..` sentinel conversion to `NaN`, negative/non-numeric rejection, and 4 passing unit tests. |
+| 2026-12-03 | Matthew Zachary Medallon | `src/integrate.py` & `src/analysis.py` | Ralph Aron Bonifacio | Aligned `_infer_geo_level` with `classify_geo_level`, auto-populated dynamic findings in `docs/analysis_findings.md`, and added a dotted-prefix regression test. |
+| Pending | Josef Jayden Nepomuceno | `src/visualize.py` & visualization tests | Matthew Zachary Medallon | Scheduled upon completion of Member 5 visualization figures. |
 
 ## Instructor Feedback
 
 | Date | Feedback | Action Taken | Owner | Evidence |
 |---|---|---|---|---|
-| TBD | Week 8 check-in feedback | To be updated after the check-in | TBD | TBD |
+| Week 8 | Check-in 1 approval of PSA OpenSTAT datasets, 2016–2026 scope, and 3 analytical questions | Implemented modular `src/` pipeline (`data_acquisition`, `clean_production`, `clean_area`, `numpy_metrics`, `integrate`, `analysis`, `benchmark`) with `pytest` verification | Group 6 | `src/`, `tests/`, `docs/` |
 
-## Future Contributions
+## Implementation Contributions (Post-Week 8)
 
-The responsibilities listed above are for the Week 8 Check-in 1 proposal and programming plan. As the project continues, the group will record actual coding contributions, peer reviews, revisions, instructor feedback, and other substantive work in this file.
+### 1. Data Acquisition, Validation & Benchmarking (Member 1)
+- **Ralph Aron Bonifacio:** Implemented `src/data_acquisition.py` (`load_psa_csv`, `inspect_raw_quality`, `validate_integration_keys`, `generate_sample_datasets`) and `tests/test_data_acquisition.py` (8 unit tests), documented data provenance in `docs/data_documentation.md`, refactored `notebooks/week8_initial_inspection.ipynb`, pinned dependencies in `requirements.txt`, and built `src/benchmark.py` (`docs/efficiency_benchmark.md`) comparing vectorized NumPy against Python loops.
 
-### Data Acquisition & Validation Implementation (Post-Week 8)
-- **Ralph Aron Bonifacio:** Implemented the modular `src/data_acquisition.py` pipeline supporting repeatable PSA OpenSTAT CSV loading (`load_psa_csv`), schema/sentinel quality inspection (`inspect_raw_quality`), integration key verification (`validate_integration_keys`), and 2016–2026 sample dataset generation (`generate_sample_datasets`). Refactored `notebooks/week8_initial_inspection.ipynb` to import directly from `src/data_acquisition.py` and documented dataset provenance, data dictionary, and validation checks in `docs/data_documentation.md`.
+### 2. Production Dataset Cleaning (Member 2)
+- **Andrei Karl Dela Cruz:** Implemented `src/clean_production.py` to filter the 2016–2026 scope, convert `".."` sentinels to `NaN`, validate numeric integrity, standardize geolocation levels, and export `data/processed/prod_cleaned_2016_2026.csv` (`654 x 81`), verified by 4 unit tests in `tests/test_clean_production.py`.
+
+### 3. Area Harvested Cleaning & NumPy Metrics (Member 3)
+- **Eivrard Seraphim Franco:** Implemented `src/clean_area.py` (`654 x 81` cleaned output plus `classify_geo_level`/`standardize_geolocation` helpers) and `src/numpy_metrics.py` (vectorized yield `MT/ha`, period growth rates, regional shares, and descriptive statistics), verified by 12 unit tests across `tests/test_clean_area.py` and `tests/test_numpy_metrics.py`.
+
+### 4. Dataset Integration & Regional Analysis (Member 4)
+- **Matthew Zachary Medallon:** Implemented `src/integrate.py` (`data/processed/integrated_palay_corn_2016_2026.csv` and `docs/merge_validation_report.md`) and `src/analysis.py` (`analysis_q1_production_change.csv`, `analysis_q2_area_change.csv`, `analysis_q3_area_prod_relationship.csv`, and `docs/analysis_findings.md`), verified by 5 unit tests in `tests/test_integrate_and_analysis.py`.
+
+### 5. Data Visualization & Final Notebook Integration (Member 5 — Pending)
+- **Josef Jayden Nepomuceno:** Upcoming implementation of `src/visualize.py` (3 figures answering Q1–Q3), visualization tests, and final analysis notebook assembly.
