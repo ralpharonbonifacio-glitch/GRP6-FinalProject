@@ -1,7 +1,7 @@
 # Results and Verification Record
 
 **Project:** A Regional Analysis of Palay and Corn Production and Harvested Area in the Philippines, 2016–2026  
-**Group:** Group 6 ? Section 2DSA1 (DSA4153)
+**Group:** Group 6 - Section 2DSA1 (DSA4153)
 
 ---
 
