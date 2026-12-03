@@ -14,9 +14,9 @@ Analyzing Palay and Corn Production and Harvested Area Across Philippine Regions
 
 ## Project Overview
 
-This project analyzes palay and corn production and harvested area across Philippine regions from 2016 to 2026. The group will use two related datasets from Philippine Statistics Authority (PSA) OpenSTAT: Volume of Production and Area Harvested.
+This project analyzes palay and corn production and harvested area across Philippine regions from 2016 to 2026 using two related datasets from the Philippine Statistics Authority (PSA) OpenSTAT: **Volume of Production** (Metric Tons) and **Area Harvested** (Hectares).
 
-The original datasets cover 1987 to 2026. For this project, the group will focus the analysis on 2016 to 2026 to maintain a more focused and manageable scope.
+Although the raw PSA OpenSTAT datasets span 1987 to 2026 (`654 x 282`), this study scopes the analysis to **2016–2026** (`654 x 81` cleaned wide format; `2016–2025` full annual series plus partial 2026 quarterly records) to examine recent regional production shifts, harvested area dynamics, and area-to-production yield relationships.
 
 ### Intended Audience
 
@@ -24,73 +24,109 @@ Philippine agricultural planners, policymakers, researchers, and other stakehold
 
 ### Problem
 
-This project examines changes in palay and corn production and harvested area across Philippine regions from 2016 to 2026. It also examines the relationship between harvested area and production to provide a clearer view of regional agricultural patterns.
+This project examines changes in palay and corn production and harvested area across Philippine regions from 2016 to 2026, and evaluates the empirical relationship between harvested area and output volume across crops and regions.
 
 ## Analytical Questions
 
 1. How has the production of palay and corn changed across Philippine regions from 2016 to 2026?
-
 2. How has the area harvested for palay and corn changed across Philippine regions from 2016 to 2026?
-
 3. How does harvested area relate to the production of palay and corn across regions and crop types from 2016 to 2026?
 
-## Proposed Datasets
+## Datasets & Integration Keys
 
-### 1. Volume of Production
-
-- **Provider:** Philippine Statistics Authority (PSA) - OpenSTAT
-- **Dataset:** Palay and Corn: Volume of Production in Metric Tons by Ecosystem/Croptype, Quarter, Semester, Region and Province, 1987-2026
-- **Coverage:** 1987-2026
-- **Unit:** Metric tons
-
-### 2. Area Harvested
-
-- **Provider:** Philippine Statistics Authority (PSA) - OpenSTAT
-- **Dataset:** Palay and Corn: Area Harvested in Hectares by Ecosystem/Croptype, Quarter, Semester, Region and Province, 1987-2026
-- **Coverage:** 1987-2026
-- **Unit:** Hectares
-
-## Dataset Relationship
-
-The Production and Area Harvested datasets contain the same `Ecosystem/Croptype` and `Geolocation` fields, which will be used as the proposed integration keys.
-
-Initial validation found 654 unique key combinations in each dataset. All 654 combinations matched between the two datasets, with no unmatched key combinations found during the initial inspection.
+- **Volume of Production:** PSA OpenSTAT (`data/raw/Palay_and_Corn-_Volume_of_Production_1987-2026.csv`, Metric Tons)
+- **Area Harvested:** PSA OpenSTAT (`data/raw/Palay_and_Corn-_Area_Harvested_1987-2026.csv`, Hectares)
+- **Integration Keys:** Composite key `(Ecosystem/Croptype, Geolocation)` — **654 unique keys** per dataset with **100.0% exact match rate** (`0` duplicates, `0` unmatched keys) verified both pre-cleaning and post-cleaning.
 
 ## Group Responsibilities
 
-| Member | Main Responsibility | Peer Reviewer |
-|---|---|---|
-| Ralph | Data acquisition, initial data inspection, and validation | Josef |
-| Andrei | Production dataset cleaning and preprocessing | Ralph |
-| Eivrard | Area harvested dataset cleaning and NumPy task | Andrei |
-| Matthew | Dataset integration and data analysis | Eivrard |
-| Josef | Data visualization, testing, and reliability checks | Matthew |
+| Member | Main Responsibility | Peer Reviewer | Status |
+|---|---|---|---|
+| Ralph | Data acquisition, validation, test suite, and efficiency benchmark | Josef | Completed |
+| Andrei | Production dataset cleaning and preprocessing | Ralph | Completed |
+| Eivrard | Area harvested dataset cleaning and vectorized NumPy metrics | Andrei | Completed |
+| Matthew | Dataset integration and regional statistical analysis | Eivrard | Completed |
+| Josef | Data visualization, final notebook assembly, and reliability checks | Matthew | Pending |
 
-### Collaboration
-
-Each member will contribute substantive Python code and review another member's work. Responsibilities may be adjusted as the project progresses based on the group's needs and instructor feedback.
-
-## Project Structure
+## Repository Structure
 
 ```text
 data/
+├── processed/
+│   ├── analysis_q1_production_change.csv
+│   ├── analysis_q2_area_change.csv
+│   ├── analysis_q3_area_prod_relationship.csv
+│   ├── area_cleaned_2016_2026.csv
+│   ├── area_national_summary_2016_2026.csv
+│   ├── integrated_palay_corn_2016_2026.csv
+│   ├── prod_cleaned_2016_2026.csv
+│   └── yield_2016_2026.csv
 ├── raw/
+│   ├── Palay and Corn- Area Harvested 1987-2026.csv
+│   └── Palay and Corn- Volume of Production 1987-2026.csv
 └── sample/
+    ├── area_sample.csv
+    └── production_sample.csv
+
+docs/
+├── analysis_findings.md
+├── data_documentation.md
+├── efficiency_benchmark.md
+└── merge_validation_report.md
 
 notebooks/
-├── week8_initial_inspection.ipynb
+└── week8_initial_inspection.ipynb
+
+proposal/
+└── Week 8 Check-in 1 - GRP6.pdf
 
 src/
-docs/
-proposal/
+├── __init__.py
+├── analysis.py
+├── benchmark.py
+├── clean_area.py
+├── clean_production.py
+├── data_acquisition.py
+├── integrate.py
+└── numpy_metrics.py
+
+tests/
+├── test_clean_area.py
+├── test_clean_production.py
+├── test_data_acquisition.py
+├── test_integrate_and_analysis.py
+└── test_numpy_metrics.py
+
+.gitignore
+03_Responsibilities_Contributions_Feedback.md
+README.md
+pyproject.toml
+requirements.txt
+
 ```
 
-## Initial Inspection
+## Setup & Reproduction Instructions
 
-The group conducted an initial Python inspection of the datasets to examine their shape, columns, data types, and basic data quality issues. The inspection also identified the proposed integration keys and checked whether the key combinations matched between the two datasets.
+1. **Install exact dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. **Run the full data processing, integration, analysis, and benchmark pipeline:**
+   ```bash
+   python -m src.data_acquisition
+   python -m src.clean_production
+   python -m src.clean_area
+   python -m src.numpy_metrics
+   python -m src.integrate
+   python -m src.analysis
+   python -m src.benchmark
+   ```
+3. **Run the automated test suite (`29` unit & regression tests):**
+   ```bash
+   pytest -v
+   ```
 
 ## Project Status
 
-**Week 8 - Initial Proposal and Programming Plan**
-
-The group has completed the initial inspection and validation of the two PSA OpenSTAT datasets. The proposed analysis scope is 2016–2026, and the group has defined three analytical questions for the project proposal.
+- **Completed (Members 1–4):** Data acquisition, validation, cleaning pipelines, vectorized NumPy metrics (`266.2x` faster yield computation and `335.7x` faster growth-rate computation vs. Python loops), one-to-one integration, Q1–Q3 regional analysis, and `29/29` passing `pytest` tests.
+- **In Progress (Member 5):** Visualization figures (`src/visualize.py`), final executed analysis notebook, and final technical report/slides compilation.
