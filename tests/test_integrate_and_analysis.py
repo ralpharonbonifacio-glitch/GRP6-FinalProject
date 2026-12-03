@@ -81,3 +81,27 @@ def test_analysis_outputs_valid_changes_and_correlations():
     corn_r = q3[(q3["scope"] == "Regional Time Series") & (q3["crop"] == "Corn")]["pearson_r"].iloc[0]
     assert np.isclose(corn_r, 1.0)
     assert q3["pearson_r"].dropna().between(-1.0, 1.0).all()
+
+def test_integrate_infers_dotted_geo_levels_accurately():
+    """Regression test: verify '..' maps to Region and '....' maps to Province."""
+    prod = pd.DataFrame({
+        "Ecosystem/Croptype": ["Palay", "Palay", "Palay"],
+        "Geolocation": ["PHILIPPINES", "..REGION I (ILOCOS REGION)", "....Ilocos Norte"],
+        "year": [2020, 2020, 2020],
+        "period": ["Annual", "Annual", "Annual"],
+        "production": [10000.0, 2000.0, 500.0],
+    })
+    area = pd.DataFrame({
+        "Ecosystem/Croptype": ["Palay", "Palay", "Palay"],
+        "Geolocation": ["PHILIPPINES", "..REGION I (ILOCOS REGION)", "....Ilocos Norte"],
+        "year": [2020, 2020, 2020],
+        "period": ["Annual", "Annual", "Annual"],
+        "area_harvested": [2500.0, 500.0, 125.0],
+    })
+    integrated, _ = integrate_datasets(prod, area)
+    levels = dict(zip(integrated["geo_name"], integrated["geo_level"]))
+    assert levels == {
+        "PHILIPPINES": "National",
+        "REGION I (ILOCOS REGION)": "Region",
+        "Ilocos Norte": "Province",
+    }
