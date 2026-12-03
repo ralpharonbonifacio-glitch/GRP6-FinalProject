@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Dict
 
 import matplotlib
 import matplotlib.pyplot as plt
@@ -408,6 +409,8 @@ def plot_regional_yield_heatmap(
 
         data = piv.to_numpy(dtype=float)
         im = ax.imshow(data, aspect="auto", cmap=cmaps.get(crop, "viridis"))
+        ax.set_xlim(-0.5, max(data.shape[1] - 0.5, 0.5))
+        ax.set_ylim(max(data.shape[0] - 0.5, 0.5), -0.5)
 
         ax.set_xticks(np.arange(piv.shape[1]))
         ax.set_xticklabels([str(int(c)) for c in piv.columns], fontsize=8.5, rotation=45)
@@ -416,11 +419,12 @@ def plot_regional_yield_heatmap(
         ax.set_title(f"{crop}: Annual Yield (MT/ha) by Region", fontsize=12, fontweight="bold", pad=10)
 
         finite_vals = data[np.isfinite(data)]
+        thresh = float(np.percentile(finite_vals, 78)) if finite_vals.size > 0 else np.inf
         for i in range(data.shape[0]):
             for j in range(data.shape[1]):
                 val = data[i, j]
                 if np.isfinite(val):
-                    txt_color = "white" if val > np.percentile(finite_vals, 78) else "#111111"
+                    txt_color = "white" if val > thresh else "#111111"
                     ax.text(j, i, f"{val:.2f}", ha="center", va="center", fontsize=7.2, color=txt_color)
 
         cbar = fig.colorbar(im, ax=ax, fraction=0.035, pad=0.03)

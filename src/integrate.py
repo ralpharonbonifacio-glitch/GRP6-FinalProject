@@ -198,13 +198,19 @@ def integrate_datasets(
         np.nan,
     )
 
+    if both_count == 0:
+        raise ValueError("Integration produced 0 matched records between production and area datasets.")
+
     neg_prod = int((integrated["production_mt"] < 0).sum())
     neg_area = int((integrated["area_ha"] < 0).sum())
     zero_area_pos_prod = int(((integrated["area_ha"] == 0) & (integrated["production_mt"] > 0)).sum())
 
-    assert post_dups == 0, f"Post-merge duplicate keys detected: {post_dups}"
-    assert neg_prod == 0, f"Negative production values detected: {neg_prod}"
-    assert neg_area == 0, f"Negative harvested area values detected: {neg_area}"
+    if post_dups > 0:
+        raise ValueError(f"Post-merge duplicate keys detected: {post_dups}")
+    if neg_prod > 0:
+        raise ValueError(f"Negative production values detected: {neg_prod}")
+    if neg_area > 0:
+        raise ValueError(f"Negative harvested area values detected: {neg_area}")
 
     integrated = integrated.sort_values(MERGE_KEYS).reset_index(drop=True)
 

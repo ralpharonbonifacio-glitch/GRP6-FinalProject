@@ -74,12 +74,25 @@ def load_psa_csv(
     req_cols = required_columns or EXPECTED_KEY_COLUMNS
 
     logger.info("Loading PSA dataset from: %s", resolved_path)
-    df = pd.read_csv(resolved_path, header=header_row, dtype=str)
+    try:
+        df = pd.read_csv(resolved_path, header=header_row, dtype=str)
+    except pd.errors.EmptyDataError as exc:
+        raise DataValidationError(f"Loaded dataset from '{resolved_path}' is empty.") from exc
 
-    if df.empty:
+    df.columns = [str(c).strip() for c in df.columns]
+    missing_cols = [col for col in req_cols if col not in df.columns]
+
+    # Auto-fallback to header=0 if a synthetic/test CSV omits the PSA title banner row
+    if missing_cols and header_row == 1:
+        df_alt = pd.read_csv(resolved_path, header=0, dtype=str)
+        df_alt.columns = [str(c).strip() for c in df_alt.columns]
+        if not [col for col in req_cols if col not in df_alt.columns]:
+            df = df_alt
+            missing_cols = []
+
+    if df.dropna(how="all").empty:
         raise DataValidationError(f"Loaded dataset from '{resolved_path}' is empty.")
 
-    missing_cols = [col for col in req_cols if col not in df.columns]
     if missing_cols:
         raise DataValidationError(
             f"Missing required columns {missing_cols} in '{resolved_path}'."

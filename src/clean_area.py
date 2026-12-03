@@ -45,17 +45,70 @@ def standardize_geolocation(raw_geo: str) -> str:
     return str(raw_geo).strip().lstrip(".").strip()
 
 
+SENTINEL_TOKENS = {
+    "..": np.nan,
+    ".": np.nan,
+    "-": np.nan,
+    "": np.nan,
+    "nan": np.nan,
+    "NaN": np.nan,
+    "NAN": np.nan,
+    "None": np.nan,
+    "null": np.nan,
+    "NULL": np.nan,
+    "na": np.nan,
+    "NA": np.nan,
+    "n/a": np.nan,
+    "N/A": np.nan,
+}
+
+
+def parse_numeric_series(series: pd.Series, col_name: str) -> pd.Series:
+    """Parse PSA numeric series safely, converting sentinels to NaN and rejecting Inf/non-numeric tokens."""
+    if pd.api.types.is_numeric_dtype(series):
+        num = pd.to_numeric(series, errors="raise").astype("float64")
+    else:
+        cleaned = (
+            series.astype(str)
+            .str.strip()
+            .str.replace(",", "", regex=False)
+            .replace(SENTINEL_TOKENS)
+        )
+        try:
+            num = pd.to_numeric(cleaned, errors="raise").astype("float64")
+        except (ValueError, TypeError) as exc:
+            raise DataValidationError(
+                f"Non-numeric token encountered in column '{col_name}'."
+            ) from exc
+
+    if np.isinf(num.to_numpy(dtype=np.float64)).any():
+        raise DataValidationError(
+            f"Infinite value encountered in column '{col_name}'."
+        )
+    return num
+
+
 def filter_scope_columns(
     df: pd.DataFrame,
     start_year: int = 2016,
     end_year: int = 2026,
 ) -> pd.DataFrame:
     """Keep identifier columns and period columns within [start_year, end_year]."""
+    if start_year > end_year:
+        raise DataValidationError(
+            f"Invalid year range: start_year ({start_year}) > end_year ({end_year})."
+        )
+    missing_ids = [c for c in ("Ecosystem/Croptype", "Geolocation") if c not in df.columns]
+    if missing_ids:
+        raise DataValidationError(f"Missing required identifier columns: {missing_ids}")
+    if df.dropna(how="all").empty:
+        raise DataValidationError("Input dataset cannot be empty.")
+
     valid_years = {str(yr) for yr in range(start_year, end_year + 1)}
     period_cols = [
         col for col in df.columns
         if col not in ("Ecosystem/Croptype", "Geolocation")
-        and col.split()[0] in valid_years
+        and str(col).strip().split()[0] in valid_years
     ]
     if not period_cols:
         raise DataValidationError(
@@ -92,12 +145,12 @@ def clean_area_dataset(
 
     cleaned = scoped.copy()
 
+    if cleaned["Ecosystem/Croptype"].isna().any() or cleaned["Geolocation"].isna().any():
+        raise DataValidationError("Missing values found in 'Ecosystem/Croptype' or 'Geolocation'.")
+
     # Standardize sentinel values and convert numeric columns to float64
     for col in period_cols:
-        cleaned[col] = pd.to_numeric(
-            cleaned[col].replace("..", np.nan),
-            errors="raise",
-        ).astype("float64")
+        cleaned[col] = parse_numeric_series(cleaned[col], col)
 
     # Standardize Geolocation labels and add hierarchy metadata
     cleaned["geo_level"] = cleaned["Geolocation"].apply(classify_geo_level)
@@ -117,7 +170,8 @@ def clean_area_dataset(
         )
 
     nan_after = int(cleaned[period_cols].isna().sum().sum())
-    negative_values = int((cleaned[period_cols] < 0).sum().sum())
+    area_mat = cleaned[period_cols].to_numpy(dtype=np.float64)
+    negative_values = int(np.sum(np.isfinite(area_mat) & (area_mat < 0)))
     if negative_values > 0:
         raise DataValidationError(
             f"Found {negative_values} negative area harvested values after cleaning."

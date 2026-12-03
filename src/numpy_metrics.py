@@ -12,6 +12,7 @@ Computes vectorized agricultural metrics using NumPy:
 from __future__ import annotations
 
 import logging
+import warnings
 from pathlib import Path
 from typing import Any
 
@@ -44,7 +45,9 @@ def compute_yield_mt_per_ha(
         raise DataValidationError(
             f"Shape mismatch for yield computation: production {prod.shape} vs area {area.shape}."
         )
-    if np.any(prod < 0) or np.any(area < 0):
+    if np.any(np.isinf(prod)) or np.any(np.isinf(area)):
+        raise DataValidationError("Infinite values detected in production or area arrays.")
+    if np.any(np.isfinite(prod) & (prod < 0)) or np.any(np.isfinite(area) & (area < 0)):
         raise DataValidationError("Negative values detected in production or area arrays.")
 
     valid_mask = (~np.isnan(prod)) & (~np.isnan(area)) & (area > 0.0)
@@ -68,6 +71,10 @@ def compute_period_growth_rate(
         raise ValueError("lag must be >= 1.")
 
     arr = np.asarray(values, dtype=np.float64)
+    if arr.ndim == 0:
+        raise DataValidationError("Input array for period growth rate must have at least 1 dimension.")
+    if np.any(np.isinf(arr)):
+        raise DataValidationError("Infinite values detected in growth rate input array.")
     if arr.shape[axis] <= lag:
         raise DataValidationError(
             f"Axis length {arr.shape[axis]} must be greater than lag={lag}."
@@ -136,11 +143,19 @@ def compute_descriptive_stats(
             "iqr": np.nan,
         }
 
+    valid_counts = np.sum(~np.isnan(arr), axis=axis)
     q75, q25 = np.nanpercentile(arr, [75, 25], axis=axis)
+    if axis is None:
+        std_val = np.nanstd(arr, ddof=1) if int(valid_counts) > 1 else np.nan
+    else:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", category=RuntimeWarning)
+            std_raw = np.nanstd(arr, axis=axis, ddof=1)
+        std_val = np.where(valid_counts > 1, std_raw, np.nan)
     return {
-        "count": int(np.sum(~np.isnan(arr))) if axis is None else np.sum(~np.isnan(arr), axis=axis),
+        "count": int(valid_counts) if axis is None else valid_counts,
         "mean": np.nanmean(arr, axis=axis),
-        "std": np.nanstd(arr, axis=axis, ddof=1) if np.sum(~np.isnan(arr)) > 1 else np.nan,
+        "std": std_val,
         "median": np.nanmedian(arr, axis=axis),
         "min": np.nanmin(arr, axis=axis),
         "max": np.nanmax(arr, axis=axis),

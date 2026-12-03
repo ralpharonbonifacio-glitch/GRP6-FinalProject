@@ -38,6 +38,8 @@ def filter_regional_annual(df: pd.DataFrame) -> tuple[pd.DataFrame, int, int]:
         regional = regional[regional["ecosystem_croptype"].isin(TOP_LEVEL_CROPS)].copy()
 
     valid_years = regional.dropna(subset=["production_mt", "area_ha"]).groupby("year").size()
+    if valid_years.empty:
+        raise ValueError("No valid regional annual records with non-null production and area found.")
     start_year = int(valid_years.index.min())
     end_year = int(valid_years.index.max())
 
@@ -87,7 +89,10 @@ def compute_metric_change(
 
 def _spearman_corr(x: pd.Series, y: pd.Series) -> float:
     """Compute Spearman rank correlation using pure pandas (no scipy required)."""
-    return float(x.rank().corr(y.rank(), method="pearson"))
+    rx, ry = x.rank(), y.rank()
+    if rx.nunique() <= 1 or ry.nunique() <= 1:
+        return float("nan")
+    return float(rx.corr(ry, method="pearson"))
 
 
 def compute_area_production_relationship(

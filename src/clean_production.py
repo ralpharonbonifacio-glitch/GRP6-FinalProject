@@ -19,6 +19,7 @@ from src.clean_area import (
     DEFAULT_PROCESSED_DIR,
     classify_geo_level,
     filter_scope_columns,
+    parse_numeric_series,
     standardize_geolocation,
 )
 
@@ -69,32 +70,17 @@ def clean_production_dataset(
         cleaned["Geolocation"].astype(str).str.strip()
     )
 
+    if scoped_df["Ecosystem/Croptype"].isna().any() or scoped_df["Geolocation"].isna().any():
+        raise DataValidationError("Missing values found in 'Ecosystem/Croptype' or 'Geolocation'.")
+
     # Convert missing-value sentinels and numeric columns
     for col in period_cols:
-        series_str = cleaned[col].astype(str).str.strip()
-
-        series_str = series_str.replace({
-            "..": np.nan,
-            "": np.nan,
-            "nan": np.nan,
-            "None": np.nan,
-        })
-
-        try:
-            cleaned[col] = pd.to_numeric(
-                series_str,
-                errors="raise",
-            ).astype(np.float64)
-
-        except (ValueError, TypeError) as exc:
-            raise DataValidationError(
-                f"Non-numeric token encountered in production column '{col}'."
-            ) from exc
+        cleaned[col] = parse_numeric_series(cleaned[col], col)
 
     # Reject negative production values
     numeric_matrix = cleaned[period_cols].to_numpy(dtype=np.float64)
 
-    if np.any(numeric_matrix < 0):
+    if np.any(np.isfinite(numeric_matrix) & (numeric_matrix < 0)):
         raise DataValidationError(
             "Negative Volume of Production values detected after cleaning."
         )
