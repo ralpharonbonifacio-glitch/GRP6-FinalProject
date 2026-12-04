@@ -3,7 +3,7 @@
 - **Course:** DSA4153 — Data Science and Analytics Final Project (Section 2DSA1)
 - **Study Group:** Group 6
 - **Repository URL:** https://github.com/ralpharonbonifacio-glitch/GRP6-FinalProject (Private/Shared — Instructor access granted)
-- **Recorded Verification Commit:** `e85cba9f98dda6053036c524841de1bea3f0f452` (latest working tree synced on `main`)
+- **Recorded Verification Commit:** `6ceec4213029c9e3004cdab22458e865c3f041ba` (latest working tree synced on `main`)
 
 ## Members
 - Ralph Aron Bonifacio
