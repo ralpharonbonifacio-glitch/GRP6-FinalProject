@@ -48,7 +48,7 @@ Executed via `pytest -v` on Python 3.14.1 (`pytest 9.2.0`):
 
 - **Debugging Example 1 (PSA Sentinel & Zero-Area Yield Trap):** Raw PSA CSVs encode missing entries as `".."` and report `0` hectares for non-producing crop-region pairs. Resolved via `parse_numeric_series()` converting sentinels to `np.nan` and `np.divide(..., out=np.full(..., np.nan), where=valid_mask)` in `src/numpy_metrics.py`.
 - **Debugging Example 2 (Bar Label Clipping & Geographic Prefix Alignment):** Resolved by delegating `_infer_geo_level()` in `src/integrate.py` directly to `classify_geo_level()` in `src/clean_area.py` and adding `30%` x-axis padding in `src/visualize.py`.
-- **Performance Note (`docs/efficiency_benchmark.md`):** Across 50 timed runs on the `654 × 77` (`50,358`-cell) dataset, vectorized NumPy achieved **0.1923 ms** (`366.9×` speedup over `70.5311 ms` nested Python loops) for yield computation and **0.1761 ms** (`448.7×` speedup over `79.0159 ms` loops) for period growth rates.
+- **Performance Note (`docs/efficiency_benchmark.md`):** Across 50 timed runs on the `654 × 77` (`50,358`-cell) dataset, vectorized NumPy achieved **0.3863 ms** (`348.6×` speedup over `134.65 ms` nested Python loops) for yield computation and **0.4247 ms** (`297.6×` speedup over `126.38 ms` loops) for period growth rates.
 
 ---
 

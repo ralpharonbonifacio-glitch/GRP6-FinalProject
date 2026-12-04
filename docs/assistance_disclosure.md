@@ -10,9 +10,9 @@
 - **Philippine Statistics Authority (PSA) OpenSTAT (2026):** *Palay and Corn: Volume of Production in Metric Tons by Ecosystem/Croptype, Quarter, Semester, Region and Province, 1987–2026*. Available at `https://openstat.psa.gov.ph/PXWeb/pxweb/en/DB/DB__2E__CS/0012E4EVCP0.px/?rxid=bdf9d8da-`
 - **Philippine Statistics Authority (PSA) OpenSTAT (2026):** *Palay and Corn: Area Harvested in Hectares by Ecosystem/Croptype, Quarter, Semester, Region and Province, 1987–2026*. Available at `https://openstat.psa.gov.ph/PXWeb/pxweb/en/DB/DB__2E__CS/0022E4EAHC0.px/?rxid=b76dcbcc-f5b8-46db-9a08-cec4d1bad744`
 - **Python Scientific Stack:**
-  - Harris, C. R., et al. (2020). Array programming with NumPy (`numpy==2.5.3`). *Nature*, 585, 357?362.
-  - McKinney, W. (2010). Data structures for statistical computing in Python (`pandas==3.0.5`). *Proceedings of the 9th Python in Science Conference*, 56?61.
-  - Hunter, J. D. (2007). Matplotlib: A 2D graphics environment (`matplotlib==3.11.2`). *Computing in Science & Engineering*, 9(3), 90?95.
+  - Harris, C. R., et al. (2020). Array programming with NumPy (`numpy==2.5.3`). *Nature*, 585, 357–362.
+  - McKinney, W. (2010). Data structures for statistical computing in Python (`pandas==3.0.5`). *Proceedings of the 9th Python in Science Conference*, 56–61.
+  - Hunter, J. D. (2007). Matplotlib: A 2D graphics environment (`matplotlib==3.11.2`). *Computing in Science & Engineering*, 9(3), 90–95.
   - Krekel, H., et al. (2004). `pytest` testing framework (`pytest==9.2.0`).
 
 ---

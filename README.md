@@ -3,7 +3,7 @@
 - **Course:** DSA4153 — Data Science and Analytics Final Project (Section 2DSA1)
 - **Study Group:** Group 6
 - **Repository URL:** https://github.com/ralpharonbonifacio-glitch/GRP6-FinalProject (Private/Shared — Instructor access granted)
-- **Recorded Verification Commit:** `git tag final-submission` (see Canvas submission comment for full SHA-1) (latest working tree synced on `main`)
+- **Recorded Verification Commit:** Tag `final-submission` — full SHA-1 in Canvas submission comment
 
 ## Members
 - Ralph Aron Bonifacio
@@ -68,7 +68,7 @@ docs/
 ├── efficiency_benchmark.md
 ├── final_report_draft.md
 ├── GRP6_2DSA1_Technical_Report.pdf
-│   ├── GRP6_2DSA1_Presentation_Slides.pdf
+├── GRP6_2DSA1_Presentation_Slides.pdf
 ├── merge_validation_report.md
 └── results_and_verification.md
 
