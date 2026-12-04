@@ -21,7 +21,7 @@
 
 ## 2. Generated Publication Figures (`figures/`)
 
-All five 300-DPI figures are generated automatically by `src/visualize.py` and embedded in `notebooks/final_palay_corn_analysis.ipynb` and `docs/GRP6_2DSA1_Technical_Report.docx`:
+All five 300-DPI figures are generated automatically by `src/visualize.py` and embedded in `notebooks/final_palay_corn_analysis.ipynb` and `docs/GRP6_2DSA1_Technical_Report.pdf`:
 1. `figures/fig1_q1_production_change.png` — Regional Palay & Corn Production Volume Change (2016–2025)
 2. `figures/fig2_q2_area_change.png` — Regional Palay & Corn Harvested Area Change (2016–2025)
 3. `figures/fig3_q3_area_vs_production_scatter.png` — Harvested Area vs. Production Volume Scatter & OLS Regression
