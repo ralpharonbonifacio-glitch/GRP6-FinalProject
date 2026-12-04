@@ -15,7 +15,7 @@
 
 ## Technical Explanation
 
-- **Reproducibility & Hardware-Variance Limitation:** Recorded timings represent a single Windows benchmark snapshot; absolute wall-clock milliseconds vary across machines, CPU thermal states, and runs (and re-running `python -m src.benchmark` regenerates this file with fresh local measurements), whereas the ~250×–450× vectorized speedup order of magnitude remains consistent.
+- **Reproducibility & Hardware-Variance Limitation:** Recorded timings represent a single Windows benchmark snapshot; absolute wall-clock milliseconds vary across machines, CPU thermal states, and runs (and re-running `python -m src.benchmark` regenerates this file with fresh local measurements), whereas the vectorized speedup remained in the hundreds-fold range (roughly 200×–450× across observed runs).
 - **Contiguous C-Level Execution:** `compute_yield_mt_per_ha` and `compute_period_growth_rate` operate directly on contiguous `float64` NumPy buffers in compiled C loops using pre-allocated output arrays (`np.full`) and masked in-place division (`np.divide(..., out=..., where=valid_mask)`).
 - **Elimination of Interpreter & NaN Overhead:** The pure Python baseline incurs per-cell bytecode dispatch, dynamic type checking, and `np.isnan` function call overhead across all 50,358 elements, whereas NumPy evaluates the validity mask in a single vectorized pass.
 - **Numerical Equivalence Verified:** Both implementations produce identical floating-point results (`rtol=1e-12`, including `NaN` placement for zero-area and missing-value sentinels).
