@@ -3,7 +3,7 @@
 - **Course:** DSA4153 — Data Science and Analytics Final Project (Section 2DSA1)
 - **Study Group:** Group 6
 - **Repository URL:** https://github.com/ralpharonbonifacio-glitch/GRP6-FinalProject (Private/Shared — Instructor access granted)
-- **Recorded Verification Commit:** Tag `final-submission` — full SHA-1 in Canvas submission comment
+- **Recorded Verification Commit:** `6dd14f21747a1df78bc325836895b3fc5d930fd2` (code, data, notebook, figures and PDFs verified at this commit). The submitted ZIP is built from tag `final-submission`, the next commit on `main`, which differs only by this README line (check: `git diff --stat 6dd14f2 final-submission`).
 
 ## Members
 - Ralph Aron Bonifacio
