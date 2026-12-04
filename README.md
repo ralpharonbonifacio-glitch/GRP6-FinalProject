@@ -68,7 +68,7 @@ docs/
 ├── efficiency_benchmark.md
 ├── final_report_draft.md
 ├── GRP6_2DSA1_Technical_Report.pdf
-│   ├──?? GRP6_2DSA1_Presentation_Slides.pdf
+│   ├── GRP6_2DSA1_Presentation_Slides.pdf
 ├── merge_validation_report.md
 └── results_and_verification.md
 
