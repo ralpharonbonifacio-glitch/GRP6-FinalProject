@@ -7850,7 +7850,7 @@ a.anchor-link {
 
 <span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.max_columns"</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
 <span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.width"</span><span class="p">,</span> <span class="mi">140</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Project root initialized: </span><span class="si">{</span><span class="n">PROJECT_ROOT</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Project root: . (relative workspace)"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -7863,7 +7863,7 @@ a.anchor-link {
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Project root initialized: C:\Users\Aron\OneDrive\Desktop\GRP 6\GRP6-FinalProject
+<pre>Project root initialized: 
 </pre>
 </div>
 </div>
@@ -8095,7 +8095,7 @@ a.anchor-link {
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-12-03 23:25:51,091 [INFO] src.clean_production - Saved cleaned Volume of Production dataset (654 rows x 81 cols) to 'C:\Users\Aron\OneDrive\Desktop\GRP 6\GRP6-FinalProject\data\processed\prod_cleaned_2016_2026.csv'.
+<pre>2026-12-03 23:25:51,091 [INFO] src.clean_production - Saved cleaned Volume of Production dataset (654 rows x 81 cols) to 'data\processed\prod_cleaned_2016_2026.csv'.
 </pre>
 </div>
 </div>
@@ -8123,21 +8123,21 @@ a.anchor-link {
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-12-03 23:25:51,345 [INFO] src.clean_area - Saved cleaned Area Harvested dataset (654 rows x 81 cols) to 'C:\Users\Aron\OneDrive\Desktop\GRP 6\GRP6-FinalProject\data\processed\area_cleaned_2016_2026.csv'.
+<pre>2026-12-03 23:25:51,345 [INFO] src.clean_area - Saved cleaned Area Harvested dataset (654 rows x 81 cols) to 'data\processed\area_cleaned_2016_2026.csv'.
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-12-03 23:25:51,388 [INFO] src.numpy_metrics - Saved National Area Harvested summary to 'C:\Users\Aron\OneDrive\Desktop\GRP 6\GRP6-FinalProject\data\processed\area_national_summary_2016_2025.csv'.
+<pre>2026-12-03 23:25:51,388 [INFO] src.numpy_metrics - Saved National Area Harvested summary to 'data\processed\area_national_summary_2016_2025.csv'.
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-12-03 23:25:51,457 [INFO] src.numpy_metrics - Saved computed Yield (MT/ha) dataset (654 rows x 81 cols) to 'C:\Users\Aron\OneDrive\Desktop\GRP 6\GRP6-FinalProject\data\processed\yield_2016_2026.csv'.
+<pre>2026-12-03 23:25:51,457 [INFO] src.numpy_metrics - Saved computed Yield (MT/ha) dataset (654 rows x 81 cols) to 'data\processed\yield_2016_2026.csv'.
 </pre>
 </div>
 </div>
@@ -8913,31 +8913,36 @@ Cleaned shapes -&gt; Production: (654, 81) | Area: (654, 81)
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-10-viz-code">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=cell-10-viz-code">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Placeholder hook for Member 5 (Josef) visualization module:</span>
-<span class="c1"># from src.visualize import plot_q1_production_change, plot_q2_area_change, plot_q3_area_vs_production</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Awaiting src/visualize.py integration for Q1-Q3 figures."</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># 6. Purposeful Visualizations via src.visualize</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span><span class="p">,</span> <span class="n">display</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">src.visualize</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">plot_q1_production_change</span><span class="p">,</span>
+    <span class="n">plot_q2_area_change</span><span class="p">,</span>
+    <span class="n">plot_q3_area_vs_production_scatter</span><span class="p">,</span>
+    <span class="n">plot_national_temporal_trends</span><span class="p">,</span>
+    <span class="n">plot_regional_yield_heatmap</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">fig_paths</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">plot_q1_production_change</span><span class="p">(</span><span class="n">q1_df</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="s1">'figures/fig1_q1_production_change.png'</span><span class="p">)),</span>
+    <span class="n">plot_q2_area_change</span><span class="p">(</span><span class="n">q2_df</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="s1">'figures/fig2_q2_area_change.png'</span><span class="p">)),</span>
+    <span class="n">plot_q3_area_vs_production_scatter</span><span class="p">(</span><span class="n">q3_df</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="s1">'figures/fig3_q3_area_vs_production_scatter.png'</span><span class="p">)),</span>
+    <span class="n">plot_national_temporal_trends</span><span class="p">(</span><span class="n">integrated_df</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="s1">'figures/fig4_national_temporal_trends.png'</span><span class="p">)),</span>
+    <span class="n">plot_regional_yield_heatmap</span><span class="p">(</span><span class="n">integrated_df</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="s1">'figures/fig5_regional_yield_heatmap.png'</span><span class="p">)),</span>
+<span class="p">]</span>
+
+<span class="k">for</span> <span class="n">fp</span> <span class="ow">in</span> <span class="n">fig_paths</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Generated figure: </span><span class="si">{</span><span class="n">fp</span><span class="o">.</span><span class="n">as_posix</span><span class="p">()</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">fp</span><span class="p">)))</span>
 </pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Awaiting src/visualize.py integration for Q1-Q3 figures.
-</pre>
 </div>
 </div>
 </div>

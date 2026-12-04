@@ -3,7 +3,7 @@
 - **Course:** DSA4153 — Data Science and Analytics Final Project (Section 2DSA1)
 - **Study Group:** Group 6
 - **Repository URL:** https://github.com/ralpharonbonifacio-glitch/GRP6-FinalProject (Private/Shared — Instructor access granted)
-- **Recorded Verification Commit:** `c87e6f0e224b2062769786209f378b8805773633` (latest working tree synced on `main`)
+- **Recorded Verification Commit:** `e85cba9f98dda6053036c524841de1bea3f0f452` (latest working tree synced on `main`)
 
 ## Members
 - Ralph Aron Bonifacio
@@ -67,7 +67,8 @@ docs/
 ├── data_documentation.md
 ├── efficiency_benchmark.md
 ├── final_report_draft.md
-├── GRP6_2DSA1_Technical_Report.docx
+├── GRP6_2DSA1_Technical_Report.pdf
+?   ??? GRP6_2DSA1_Presentation_Slides.pdf
 ├── merge_validation_report.md
 └── results_and_verification.md
 
@@ -151,7 +152,7 @@ Tested and verified on **Python 3.14.1 (`win32`)** with:
 ## Output Locations
 - **Cleaned & Integrated Tables (`data/processed/`):** `prod_cleaned_2016_2026.csv`, `area_cleaned_2016_2026.csv`, `yield_2016_2026.csv`, `integrated_palay_corn_2016_2026.csv`, `analysis_q1_production_change.csv`, `analysis_q2_area_change.csv`, `analysis_q3_area_prod_relationship.csv`
 - **Publication Figures (`figures/`):** `fig1_q1_production_change.png` through `fig5_regional_yield_heatmap.png` (300 DPI)
-- **Verification & Technical Reports (`docs/`):** `data_documentation.md`, `merge_validation_report.md`, `analysis_findings.md`, `efficiency_benchmark.md`, `final_report_draft.md`, `results_and_verification.md`, `assistance_disclosure.md`, `GRP6_2DSA1_Technical_Report.docx`
+- **Verification & Technical Reports (`docs/`):** `data_documentation.md`, `merge_validation_report.md`, `analysis_findings.md`, `efficiency_benchmark.md`, `final_report_draft.md`, `results_and_verification.md`, `assistance_disclosure.md`, `GRP6_2DSA1_Technical_Report.pdf`
 - **Executed Notebook & HTML (`notebooks/`):** `final_palay_corn_analysis.ipynb` and `final_palay_corn_analysis.html`
 
 ## Limitations
