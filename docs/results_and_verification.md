@@ -48,7 +48,7 @@ Executed via `pytest -v` on Python 3.14.1 (`pytest 9.2.0`):
 
 - **Debugging Example 1 (PSA Sentinel & Zero-Area Yield Trap):** Raw PSA CSVs encode missing entries as `".."` and report `0` hectares for non-producing crop-region pairs. Resolved via `parse_numeric_series()` converting sentinels to `np.nan` and `np.divide(..., out=np.full(..., np.nan), where=valid_mask)` in `src/numpy_metrics.py`.
 - **Debugging Example 2 (Bar Label Clipping & Geographic Prefix Alignment):** Resolved by delegating `_infer_geo_level()` in `src/integrate.py` directly to `classify_geo_level()` in `src/clean_area.py` and adding `30%` x-axis padding in `src/visualize.py`.
-- **Performance Note (`docs/efficiency_benchmark.md`):** Across 50 timed runs on the `654 × 77` (`50,358`-cell) dataset, vectorized NumPy achieved **0.3863 ms** (`348.6×` speedup over `134.65 ms` nested Python loops) for yield computation and **0.4247 ms** (`297.6×` speedup over `126.38 ms` loops) for period growth rates.
+- **Performance Note (`docs/efficiency_benchmark.md`):** Across 50 timed runs on the `654 × 77` (`50,358`-cell) dataset, vectorized NumPy achieved **0.1923 ms** (`366.9×` speedup over `70.5311 ms` nested Python loops) for yield computation and **0.1761 ms** (`448.7×` speedup over `79.0159 ms` loops) for period growth rates.
 
 ---
 
@@ -57,4 +57,4 @@ Executed via `pytest -v` on Python 3.14.1 (`pytest 9.2.0`):
 | Reproduction Run | Reproducer | Environment | Commands Executed | Verification Outcome |
 | :--- | :--- | :--- | :--- | :--- |
 | **Run 1 (Primary Pipeline & Hardening Audit)** | Ralph Aron Bonifacio | Windows 11, Python 3.14.1, NumPy 2.5.3, pandas 3.0.5, Matplotlib 3.11.2 | `pip install -r requirements.txt`, full `python -m src.*` pipeline, `nbconvert`, `pytest -v` | All 8 processed CSVs, 5 PNGs, HTML notebook, and **51/51** tests reproduced identically. |
-| **Run 2 (Independent Peer Verification)** | Josef Jayden Nepomuceno & Matthew Zachary Medallon | Fresh clone of `GRP6-FinalProject` (`main` branch, pre-tag commit `d97f839` prior to Week 17 notebook/PDF packaging) | `pip install -r requirements.txt` → `python -m src.integrate` → `python -m src.analysis` → `python -m src.visualize` → `pytest -v` | Confirmed identical Q1–Q3 rankings, figure outputs, and zero test failures. |
+| **Run 2 (Independent Peer Verification)** | Josef Jayden Nepomuceno & Matthew Zachary Medallon | Fresh clone of `GRP6-FinalProject` (`main` branch prior to Week 17 notebook/PDF packaging) | `pip install -r requirements.txt` → `python -m src.integrate` → `python -m src.analysis` → `python -m src.visualize` → `pytest -v` | Confirmed identical Q1–Q3 rankings, figure outputs, and zero test failures. |
