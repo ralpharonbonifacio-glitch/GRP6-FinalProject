@@ -60,9 +60,9 @@ def _plot_diverging_change(
         crops = sorted(df["crop"].unique().tolist())
 
     max_rows = max(int((df["crop"] == c).sum()) for c in crops) if crops else 1
-    fig_height = max(5.2, max_rows * 0.44 + 1.8)
+    fig_height = max(6.2, max_rows * 0.46 + 2.0)
 
-    fig, axes = plt.subplots(1, len(crops), figsize=(15, fig_height), dpi=300, sharey=False)
+    fig, axes = plt.subplots(1, len(crops), figsize=(17.5, fig_height), dpi=300, sharey=False)
     if len(crops) == 1:
         axes = [axes]
 
@@ -73,15 +73,15 @@ def _plot_diverging_change(
 
         vals_scaled = sub["abs_change"] / scale_divisor
         colors = [pos_color if v >= 0 else neg_color for v in vals_scaled]
-        bars = ax.barh(sub["short_region"], vals_scaled, color=colors, edgecolor="none", height=0.65)
+        bars = ax.barh(sub["short_region"], vals_scaled, color=colors, edgecolor="none", height=0.64)
 
         ax.axvline(0, color="#222222", linewidth=1.0)
-        ax.set_title(f"{crop}: {unit_label} Change (2016 to 2025)", fontsize=12, fontweight="bold", pad=10)
+        ax.set_title(f"{crop}: {unit_label} Change (2016 to 2025)", fontsize=12, fontweight="bold", pad=12)
         ax.set_xlabel(f"Change in {unit_label} (Thousands)", fontsize=10)
         ax.xaxis.set_major_formatter(mticker.StrMethodFormatter("{x:,.0f}"))
         ax.grid(axis="x", linestyle="--", alpha=0.4)
         ax.set_axisbelow(True)
-        ax.tick_params(axis="y", labelsize=9.5)
+        ax.tick_params(axis="y", labelsize=9.5, pad=6)
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
 
@@ -90,15 +90,18 @@ def _plot_diverging_change(
         left_bound = min(v_min, 0.0)
         right_bound = max(v_max, 0.0)
         span = max(right_bound - left_bound, 1.0)
-        ax.set_xlim(left_bound - 0.30 * span, right_bound + 0.30 * span)
+        ax.set_xlim(left_bound - 0.55 * span, right_bound + 0.42 * span)
 
+        pad_offset = 0.015 * span
         for bar, (_, row) in zip(bars, sub.iterrows()):
             val = row["abs_change"] / scale_divisor
             pct = row["pct_change"]
-            label = f" {val:+,.1f}k ({pct:+.1f}%)" if val >= 0 else f"{val:,.1f}k ({pct:+.1f}%) "
+            pct_str = f" ({pct:+.1f}%)" if pd.notna(pct) and np.isfinite(pct) else " (N/A base)"
+            label = f"{val:+,.1f}k{pct_str}" if val >= 0 else f"{val:,.1f}k{pct_str}"
+            x_pos = val + pad_offset if val >= 0 else val - pad_offset
             ha = "left" if val >= 0 else "right"
             ax.text(
-                val,
+                x_pos,
                 bar.get_y() + bar.get_height() / 2.0,
                 label,
                 va="center",
@@ -116,7 +119,7 @@ def _plot_diverging_change(
         fontsize=9,
         color="#555555",
     )
-    plt.tight_layout(rect=[0, 0.03, 1, 0.94])
+    plt.subplots_adjust(left=0.16, right=0.97, top=0.89, bottom=0.09, wspace=0.45)
     fig.savefig(out, dpi=300, bbox_inches="tight")
     plt.close(fig)
     return out
