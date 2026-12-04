@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
 from typing import Dict
 
 import matplotlib
@@ -17,28 +18,31 @@ matplotlib.use("Agg")
 
 
 def _short_region(name: str) -> str:
-    """Shorten long PSA region names for clean chart axis labels."""
-    replacements = {
-        "Region I (Ilocos Region)": "Region I (Ilocos)",
-        "Region II (Cagayan Valley)": "Region II (Cagayan Valley)",
-        "Region III (Central Luzon)": "Region III (Central Luzon)",
-        "Region IV-A (CALABARZON)": "Region IV-A (CALABARZON)",
-        "MIMAROPA Region": "MIMAROPA",
-        "Region V (Bicol Region)": "Region V (Bicol)",
-        "Region VI (Western Visayas)": "Region VI (W. Visayas)",
-        "Region VII (Central Visayas)": "Region VII (C. Visayas)",
-        "Region VIII (Eastern Visayas)": "Region VIII (E. Visayas)",
-        "Region IX (Zamboanga Peninsula)": "Region IX (Zamboanga)",
-        "Region X (Northern Mindanao)": "Region X (N. Mindanao)",
-        "Region XI (Davao Region)": "Region XI (Davao)",
-        "Region XII (SOCCSKSARGEN)": "Region XII (SOCCSKSARGEN)",
-        "Region XIII (Caraga)": "Region XIII (Caraga)",
-        "Cordillera Administrative Region (CAR)": "CAR",
-        "Bangsamoro Autonomous Region in Muslim Mindanao (BARMM)": "BARMM",
-        "National Capital Region (NCR)": "NCR",
-    }
-    return replacements.get(name, name)
+    """Normalize and shorten long PSA region names for clean chart axis labels."""
+    cleaned = re.sub(r"[a-z0-9]+/$", "", str(name).strip()).strip()
+    key = re.sub(r"\s+", " ", cleaned).upper()
 
+    replacements = {
+        "REGION I (ILOCOS REGION)": "Region I (Ilocos)",
+        "REGION II (CAGAYAN VALLEY)": "Region II (Cagayan Valley)",
+        "REGION III (CENTRAL LUZON)": "Region III (Central Luzon)",
+        "REGION IV-A (CALABARZON)": "Region IV-A (CALABARZON)",
+        "MIMAROPA REGION": "MIMAROPA",
+        "REGION V (BICOL REGION)": "Region V (Bicol)",
+        "REGION VI (WESTERN VISAYAS)": "Region VI (W. Visayas)",
+        "REGION VII (CENTRAL VISAYAS)": "Region VII (C. Visayas)",
+        "REGION VIII (EASTERN VISAYAS)": "Region VIII (E. Visayas)",
+        "REGION IX (ZAMBOANGA PENINSULA)": "Region IX (Zamboanga)",
+        "REGION X (NORTHERN MINDANAO)": "Region X (N. Mindanao)",
+        "REGION XI (DAVAO REGION)": "Region XI (Davao)",
+        "REGION XII (SOCCSKSARGEN)": "Region XII (SOCCSKSARGEN)",
+        "REGION XIII (CARAGA)": "Region XIII (Caraga)",
+        "CORDILLERA ADMINISTRATIVE REGION (CAR)": "CAR",
+        "BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM)": "BARMM",
+        "NATIONAL CAPITAL REGION (NCR)": "NCR",
+        "NEGROS ISLAND REGION": "Negros Island (NIR)",
+    }
+    return replacements.get(key, cleaned)
 
 
 def _plot_diverging_change(
